@@ -320,7 +320,7 @@ const PALETA = [
     ['|x|', tr('Valor absoluto / módulo'), '\\left|#0\\right|'], ['v⃗', tr('Vector'), '\\vec{#0}'], ['x̄', tr('Barra / conjugado'), '\\overline{#0}'],
     ['û', tr('Vector unitario (gorro)'), '\\hat{#0}'], ['ẋ', tr('Derivada respecto al tiempo'), '\\dot{#0}'], ['ẍ', tr('Segunda derivada respecto al tiempo'), '\\ddot{#0}'],
     ['‖v‖', tr('Norma / módulo de un vector'), '\\left\\|#0\\right\\|'], [tr('Texto'), tr('Texto normal con espacios (para comentarios). Vuelve a las fórmulas con $ o con →'), 'TEXTO'],
-    ['↵', tr('Nuevo renglón \\\\ (también Shift+Enter): varias líneas una debajo de otra'), 'RENGLON'], ['=↵', tr('Pasos alineados en el signo =: Shift+Enter añade otro paso y Tab salta al lado derecho del ='), '\\begin{aligned}#0 &= #?\\end{aligned}'],
+    [tr('↵ Renglón'), tr('Nuevo renglón \\\\ (también Shift+Enter): varias líneas una debajo de otra'), 'RENGLON'], [tr('= Pasos'), tr('Pasos alineados en el signo =: Shift+Enter añade otro paso y Tab salta al lado derecho del ='), '\\begin{aligned}#0 &= #?\\end{aligned}'],
   ]],
   [tr('Cálculo'), [
     ['∫', tr('Integral'), '\\int #0\\,d#?'], ['∫ₐᵇ', tr('Integral definida'), '\\int_{#?}^{#?} #0\\,dx'], ['∑', tr('Sumatorio'), '\\sum_{#?}^{#?} #0'],
@@ -403,6 +403,33 @@ function configurarMathfield(mf) {
       if (mf.mode !== 'latex') mf.executeCommand(['switchMode', 'latex']);
       mf.executeCommand(['typedText', '\\']);
     } else mf.executeCommand(['typedText', e.key]);
+  }, true);
+  // Ctrl+Retroceso / Ctrl+Supr: borrar un trozo entero (una palabra, un número o una fracción, raíz…)
+  mf.addEventListener('keydown', (e) => {
+    if (!e.ctrlKey || e.altKey || e.metaKey || (e.key !== 'Backspace' && e.key !== 'Delete')) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    const atras = e.key === 'Backspace';
+    if (mf.selectionIsCollapsed) {
+      // El trozo de al lado: una estructura entera (fracción, raíz, potencia…) o una palabra/número.
+      const pos = mf.position, fin = mf.lastOffset;
+      const txt = (a, b) => mf.getValue(a, b, 'latex');
+      const equilibrado = (t) => { let n = 0; for (const c of t) { if (c === '{') n++; else if (c === '}' && --n < 0) return false; } return n === 0; };
+      const base = atras ? txt(0, pos) : txt(pos, fin);
+      let hasta = pos, alnum = null;
+      for (let p = atras ? pos - 1 : pos + 1; atras ? p >= 0 : p <= fin; p += atras ? -1 : 1) {
+        const otro = atras ? txt(0, p) : txt(p, fin);
+        if (atras ? !base.startsWith(otro) : !base.endsWith(otro)) continue; // p está dentro de una estructura
+        const trozo = atras ? base.slice(otro.length) : base.slice(0, base.length - otro.length);
+        if (!trozo || !equilibrado(trozo)) continue;
+        const esPalabra = /^[A-Za-z0-9.,]+$/.test(trozo);
+        if (alnum === null) { alnum = esPalabra; hasta = p; if (!esPalabra) break; continue; }
+        if (!esPalabra) break;
+        hasta = p;
+      }
+      if (hasta !== pos) mf.selection = { ranges: [[Math.min(pos, hasta), Math.max(pos, hasta)]] };
+    }
+    mf.executeCommand(atras ? 'deleteBackward' : 'deleteForward');
   }, true);
   mf.addEventListener('keydown', (e) => {
     if (!e.ctrlKey || e.altKey || e.metaKey || !e.key.startsWith('Arrow')) return;
@@ -809,7 +836,7 @@ class FormulaModal extends Modal {
       }
     }
 
-    c.createDiv({ cls: 'cuaderno-ayuda-formula', text: tr('Espacio: escribe un espacio · Tab: siguiente hueco · Ctrl+←/→: salir de fracciones, raíces y exponentes · Ctrl+↑/↓: numerador/denominador · «Texto» para comentarios · Shift+Enter: nuevo renglón · Enter: insertar') });
+    c.createDiv({ cls: 'cuaderno-ayuda-formula', text: tr('Espacio: escribe un espacio · Tab: siguiente hueco · Ctrl+←/→: salir de fracciones, raíces y exponentes · Ctrl+↑/↓: numerador/denominador · «Texto» para comentarios · Shift+Enter: nuevo renglón · Ctrl+Retroceso: borrar un trozo · Enter: insertar') });
     const pie = c.createDiv('cuaderno-pie');
     pie.createSpan({ cls: 'cuaderno-pie-hueco' });
     boton(pie, 'keyboard', tr('Teclado de símbolos'), () => {

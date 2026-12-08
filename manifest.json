@@ -1,7 +1,7 @@
 {
   "id": "math-and-study-home",
   "name": "Math and Study Home",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "minAppVersion": "1.4.0",
   "description": "Visual formula editor, drawing board with smart guides and AI-described graphs, PDF clipping and a checker for broken LaTeX. Made for studying math and physics.",
   "author": "RT",
