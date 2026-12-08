@@ -1,6 +1,8 @@
-# Al subir una etiqueta (por ejemplo 1.0.1) se construye y se publica la versión con sus 3 archivos.
+# Publica una versión: construye main.js, styles.css y manifest.json y crea la «release» con la
+# versión que diga manifest.json. Se lanza a mano (Actions → Release → Run workflow) o al subir una etiqueta.
 name: Release
 on:
+  workflow_dispatch:
   push:
     tags: ["*"]
 permissions:
@@ -13,9 +15,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "20"
-      - run: npm ci || npm install
+      - run: npm install
       - run: node build.mjs
       - name: Create release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: gh release create "${GITHUB_REF_NAME}" dist/main.js dist/manifest.json dist/styles.css --title "${GITHUB_REF_NAME}" --notes "See README for what's new."
+        run: |
+          VERSION=$(node -p "require('./manifest.json').version")
+          gh release create "$VERSION" dist/main.js dist/manifest.json dist/styles.css \
+            --target "$GITHUB_SHA" --title "$VERSION" --notes "Math&Study Home $VERSION. See the README for features."
