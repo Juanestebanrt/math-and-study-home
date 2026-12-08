@@ -1,0 +1,16 @@
+{
+  "name": "math-and-study-home",
+  "version": "1.0.0",
+  "description": "Obsidian plugin for studying math and physics",
+  "private": true,
+  "scripts": {
+    "build": "node build.mjs",
+    "dev": "node build.mjs --dev"
+  },
+  "author": "RT",
+  "license": "MIT",
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "mathjax-full": "^3.2.1"
+  }
+}

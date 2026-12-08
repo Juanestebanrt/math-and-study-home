@@ -1,0 +1,21 @@
+# Al subir una etiqueta (por ejemplo 1.0.1) se construye y se publica la versión con sus 3 archivos.
+name: Release
+on:
+  push:
+    tags: ["*"]
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - run: npm ci || npm install
+      - run: node build.mjs
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release create "${GITHUB_REF_NAME}" dist/main.js dist/manifest.json dist/styles.css --title "${GITHUB_REF_NAME}" --notes "See README for what's new."

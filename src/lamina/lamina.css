@@ -1,0 +1,184 @@
+/* ---- Lámina: editor tipo Notas de Apple / Canva ---- */
+.cuaderno-lamina-modal {
+  width: 97vw;
+  max-width: 97vw;
+  height: 94vh;
+  max-height: 94vh;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+.modal.cuaderno-lamina-modal .modal-close-button { display: none !important; }
+.cuaderno-lamina-modal .modal-content { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 0; }
+.lamina {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  user-select: none;
+}
+.lamina-barra, .lamina-props {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px;
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--background-modifier-border, #ddd);
+}
+.lamina-props {
+  /* altura fija: al seleccionar algo el dibujo no se mueve (si no cabe, se desliza de lado) */
+  height: 44px; min-height: 44px; flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; scrollbar-width: thin;
+  padding: 4px 10px; background: var(--background-secondary, #f5f5f7);
+}
+.lamina-props > * { flex-shrink: 0; }
+.lamina-barra { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: thin; }
+.lamina-barra > * { flex-shrink: 0; }
+.lamina-boton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 30px;
+  height: 30px;
+  padding: 0 7px;
+  font-size: 13px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.lamina-boton svg { width: 17px; height: 17px; }
+.lamina-boton.is-active {
+  background: var(--interactive-accent, #2171f2);
+  color: var(--text-on-accent, #fff);
+}
+.lamina-boton:disabled { opacity: 0.45; cursor: default; }
+.lamina-sep { width: 1px; height: 22px; margin: 0 5px; background: var(--background-modifier-border, #ccc); }
+.lamina-hueco { flex: 1; }
+.lamina-zoom { min-width: 52px; font-variant-numeric: tabular-nums; }
+.lamina-fondo { height: 30px; margin-left: 6px; }
+.lamina-grupo {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding-right: 8px;
+  margin-right: 4px;
+  border-right: 1px solid var(--background-modifier-border, #ddd);
+}
+.lamina-grupo:last-child { border-right: none; }
+.lamina-props-txt { font-size: 12px; color: var(--text-muted, #777); padding: 0 4px; }
+.lamina-color {
+  width: 22px;
+  height: 22px;
+  min-width: 0;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(0, 0, 0, 0.25);
+  cursor: pointer;
+}
+.lamina-color.is-active { box-shadow: 0 0 0 2px var(--background-primary, #fff), 0 0 0 4px var(--interactive-accent, #2171f2); }
+.lamina-grosor span { display: block; width: 18px; background: currentColor; border-radius: 3px; }
+.lamina-escenario {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  overflow: hidden;
+  background: var(--background-secondary-alt, #e9e9ee);
+  outline: none;
+}
+.lamina-svg { display: block; width: 100%; height: 100%; touch-action: none; }
+.lamina-pagina { fill: #fff; filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.25)); }
+.lamina-pagina.transparente { fill: #fff; opacity: 0.85; }
+.lamina-svg g.fijo { opacity: 1; }
+.lamina-guias .guia { stroke: #ff2d8a; }
+.lamina-guias .guia.centro { stroke-dasharray: 4 3; }
+.lamina-guias .espacio { stroke: #ff2d8a; }
+.lamina-guias .espacio-txt { fill: #ff2d8a; font-family: sans-serif; font-weight: 600; }
+.lamina-capasel .marco { fill: none; stroke: var(--interactive-accent, #2171f2); }
+.lamina-capasel .marco-uno { fill: none; stroke: var(--interactive-accent, #2171f2); stroke-dasharray: 3 3; opacity: 0.7; }
+.lamina-capasel .tirador { fill: #fff; stroke: var(--interactive-accent, #2171f2); }
+.lamina-marquesina { fill: rgba(33, 113, 242, 0.08); stroke: var(--interactive-accent, #2171f2); }
+.lamina-ancla { fill: none; stroke: #ff2d8a; }
+.lamina-destello { fill: none; stroke: #2a9d3c; stroke-dasharray: 5 4; }
+.lamina-ayuda, .lamina-pista {
+  position: absolute;
+  pointer-events: none;
+  font-size: 12px;
+  padding: 3px 8px;
+  border-radius: 5px;
+  background: rgba(30, 30, 30, 0.85);
+  color: #fff;
+  opacity: 0;
+  transition: opacity 0.15s;
+  white-space: nowrap;
+  z-index: 5;
+}
+.lamina-ayuda.visible, .lamina-pista.visible { opacity: 1; }
+.lamina-pista { left: 50%; bottom: 14px; transform: translateX(-50%); font-size: 13px; padding: 6px 12px; }
+.lamina-texto {
+  position: absolute;
+  z-index: 4;
+  min-width: 40px;
+  padding: 2px;
+  margin: 0;
+  line-height: 1.32;
+  border: 1.5px dashed var(--interactive-accent, #2171f2);
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.92);
+  resize: none;
+  overflow: hidden;
+  white-space: pre-wrap;
+  outline: none;
+  box-shadow: none;
+}
+.lamina-menu {
+  position: absolute;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  min-width: 210px;
+  padding: 4px;
+  background: var(--background-primary, #fff);
+  border: 1px solid var(--background-modifier-border, #ccc);
+  border-radius: 8px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+}
+.lamina-menu-item { text-align: left; justify-content: flex-start; padding: 6px 10px; height: auto; box-shadow: none; background: none; }
+.lamina-menu-item:hover { background: var(--background-modifier-hover, #eee); }
+.lamina-listo { font-weight: 600; }
+.lamina-descartar.confirmar { color: var(--text-on-accent, #fff); background: var(--background-modifier-error, #e93147); }
+.lamina-eje .eje { stroke: #8e44ad; opacity: 0.85; }
+.lamina-eje .eje-agarre { stroke: transparent; }
+.lamina-eje .eje-agarre:hover { stroke: rgba(142, 68, 173, 0.15); }
+.lamina-guias .simetrica { stroke: #8e44ad; }
+.lamina-guias .simetrica-centro { fill: #fff; stroke: #8e44ad; }
+.lamina-guias .simetrica-punto { fill: #8e44ad; }
+.lamina-igual { fill: none; stroke: #ff2d8a; }
+.lamina-color-mas { position: relative; display: inline-flex; align-items: center; justify-content: center; font-weight: 700; font-size: 15px; color: var(--text-normal, #333);
+  background: conic-gradient(#d62828, #f2a900, #2a9d3c, #1e5bd8, #8e44ad, #d62828) !important; overflow: hidden; }
+.lamina-color-mas input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; }
+
+.lamina-form {
+  position: absolute; z-index: 20; top: 110px; left: 50%; transform: translateX(-50%);
+  width: min(460px, 92%); padding: 14px 16px; display: flex; flex-direction: column; gap: 8px;
+  background: var(--background-primary, #fff); color: var(--text-normal, #222);
+  border: 1px solid var(--background-modifier-border, #ccc); border-radius: 10px; box-shadow: 0 8px 30px rgba(0, 0, 0, 0.3);
+}
+.lamina-form-titulo { font-weight: 700; font-size: 15px; }
+.lamina-form-campo { display: flex; flex-direction: column; gap: 3px; font-size: 12px; color: var(--text-muted, #666); flex: 1; }
+.lamina-form-campo input, .lamina-form-campo select { font-size: 14px; padding: 4px 6px; color: var(--text-normal, #222); }
+.lamina-form-campo input[type=text] { font-family: var(--font-monospace, monospace); }
+.lamina-form-fila { display: flex; gap: 10px; }
+.lamina-form-check { flex-direction: row-reverse; justify-content: flex-end; align-items: center; gap: 6px; }
+.lamina-form-error { color: var(--text-error, #d62828); font-size: 12px; min-height: 1em; }
+.lamina-form-pie { display: flex; justify-content: flex-end; gap: 8px; }
+
+/* Dibujar con IA */
+.lamina-form.lamina-ia { width: min(620px, 94%); top: 70px; }
+.lamina-ia-pasos { font-size: 12.5px; color: var(--text-muted, #555); line-height: 1.45; }
+.lamina-ia-fila { flex-wrap: wrap; align-items: center; }
+.lamina-ia-fila select { font-size: 13px; }
+.lamina-ia-doc { max-height: 240px; overflow: auto; margin: 0; padding: 8px 10px; font-size: 11.5px; line-height: 1.4; white-space: pre-wrap;
+  background: var(--background-secondary, #f4f4f4); border-radius: 6px; user-select: text; }
+.lamina-ia-texto { min-height: 170px; resize: vertical; font-family: var(--font-monospace, monospace); font-size: 12.5px; padding: 8px; }
+.lamina-num { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; color: var(--text-muted, #666); }
+.lamina-num input { width: 62px; height: 28px; font-size: 13px; padding: 2px 4px; }

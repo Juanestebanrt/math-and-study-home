@@ -1,0 +1,520 @@
+/* ---- Barra y botones ---- */
+.cuaderno-barra {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--background-modifier-border);
+}
+.cuaderno-boton {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+}
+.cuaderno-boton.is-active {
+  background: var(--interactive-accent);
+  color: var(--text-on-accent);
+}
+.cuaderno-titulo {
+  font-weight: 600;
+  margin: 0 6px;
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cuaderno-pagina-num { width: 56px; }
+.cuaderno-total { color: var(--text-muted); }
+
+/* ---- Libro ---- */
+.cuaderno-libro.view-content {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  overflow: hidden;
+}
+.cuaderno-paginas {
+  flex: 1;
+  overflow: auto;
+  background: var(--background-secondary);
+  padding: 12px;
+}
+.cuaderno-pagina {
+  position: relative;
+  margin: 0 auto 12px;
+  background: #fff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+}
+.cuaderno-pagina canvas { display: block; }
+.cuaderno-paginas.recortando .cuaderno-pagina { cursor: crosshair; }
+.cuaderno-seleccion {
+  position: absolute;
+  border: 2px dashed var(--interactive-accent);
+  background: rgba(80, 140, 255, 0.15);
+  pointer-events: none;
+}
+
+/* ---- Fórmulas ---- */
+.cuaderno-formula { width: min(760px, 95vw); }
+.cuaderno-formula math-field {
+  display: block;
+  width: 100%;
+  font-size: 1.6em;
+  padding: 10px;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 6px;
+  background: var(--background-primary);
+  color: var(--text-normal);
+}
+.cuaderno-paleta { margin-top: 10px; max-height: 45vh; overflow: auto; }
+.cuaderno-grupo { font-size: 0.8em; color: var(--text-muted); margin: 8px 0 4px; }
+.cuaderno-fila { display: flex; flex-wrap: wrap; gap: 4px; }
+.cuaderno-fila button { min-width: 40px; font-size: 1.05em; padding: 4px 8px; }
+.cuaderno-pie {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+.cuaderno-pie label { margin-right: auto; }
+.ML__keyboard { z-index: 10000 !important; }
+
+/* ---- Dibujo ---- */
+.cuaderno-dibujo {
+  width: 95vw;
+  max-width: 95vw;
+  height: 92vh;
+  max-height: 92vh;
+  display: flex;
+  flex-direction: column;
+}
+.cuaderno-dibujo .modal-content {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.cuaderno-dibujo .cuaderno-barra { border: none; padding: 0 0 8px; }
+.cuaderno-color {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border-radius: 50%;
+  border: 2px solid transparent;
+}
+.cuaderno-color.is-active { border-color: var(--interactive-accent); box-shadow: 0 0 0 2px var(--background-primary) inset; }
+.cuaderno-zona {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  background: var(--background-secondary);
+  padding: 8px;
+}
+.cuaderno-zona canvas {
+  display: block;
+  touch-action: none;
+  cursor: crosshair;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+}
+.cuaderno-nombre { width: 100%; margin-bottom: 10px; }
+
+/* ---- Imágenes con texto alrededor (como en Word) ---- */
+.internal-embed.image-embed:is([alt~="derecha"], :has(> img[alt~="derecha"])) {
+  float: right;
+  clear: right;
+  margin: 4px 0 8px 16px;
+  position: relative; /* encima de las líneas de texto, para poder hacer clic en ella */
+  z-index: 1;
+}
+.internal-embed.image-embed:is([alt~="izquierda"], :has(> img[alt~="izquierda"])) {
+  float: left;
+  clear: left;
+  margin: 4px 16px 8px 0;
+  position: relative;
+  z-index: 1;
+}
+.internal-embed.image-embed:is([alt~="centro"], :has(> img[alt~="centro"])) {
+  display: block;
+  text-align: center;
+}
+.internal-embed.image-embed:is([alt~="centro"], :has(> img[alt~="centro"])) img { margin: 0 auto; }
+.markdown-rendered :is(h1, h2, h3, h4, h5, h6, hr),
+.markdown-source-view :is(.HyperMD-header, .hr) { clear: both; }
+.markdown-source-view .internal-embed.image-embed img { user-select: none; }
+.cuaderno-fantasma {
+  position: fixed;
+  z-index: 9999;
+  pointer-events: none;
+  border: 2px dashed var(--interactive-accent);
+  background: rgba(80, 140, 255, 0.12);
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.85em;
+  color: var(--interactive-accent);
+}
+.cuaderno-cursor {
+  position: fixed;
+  z-index: 9999;
+  width: 2px;
+  pointer-events: none;
+  background: var(--interactive-accent);
+}
+
+/* Marco de la imagen seleccionada (como en Word) */
+.cuaderno-marco {
+  position: fixed;
+  z-index: 30;
+  pointer-events: none;
+  outline: 2px solid var(--interactive-accent);
+  outline-offset: 1px;
+}
+.cuaderno-asa {
+  position: absolute;
+  inset: -10px;
+  pointer-events: auto;
+  cursor: move;
+}
+.cuaderno-borrar {
+  position: absolute;
+  top: -40px;
+  right: -8px;
+  z-index: 2;
+  pointer-events: auto;
+  padding: 4px 8px;
+  height: auto;
+  color: var(--text-error);
+  background: var(--background-primary);
+  border: 1px solid var(--background-modifier-border);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+}
+.cuaderno-borrar:hover { background: var(--background-modifier-error); color: var(--text-on-accent); }
+.cuaderno-tirador {
+  z-index: 1;
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  background: var(--background-primary);
+  border: 2px solid var(--interactive-accent);
+  border-radius: 2px;
+  pointer-events: auto;
+}
+.cuaderno-tirador.nw { left: -7px; top: -7px; cursor: nwse-resize; }
+.cuaderno-tirador.ne { right: -7px; top: -7px; cursor: nesw-resize; }
+.cuaderno-tirador.sw { left: -7px; bottom: -7px; cursor: nesw-resize; }
+.cuaderno-tirador.se { right: -7px; bottom: -7px; cursor: nwse-resize; }
+.cuaderno-ayuda {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  white-space: nowrap;
+  font-size: 0.75em;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: var(--background-secondary);
+  color: var(--text-muted);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+}
+
+/* ---- Editor tipo Paint ---- */
+.cuaderno-separador { width: 1px; height: 22px; margin: 0 4px; background: var(--background-modifier-border); }
+.cuaderno-zona { position: relative; }
+.cuaderno-texto {
+  position: absolute;
+  z-index: 2;
+  min-width: 120px;
+  padding: 2px;
+  font-family: sans-serif;
+  line-height: 1.25;
+  background: rgba(255, 255, 255, 0.6);
+  border: 1px dashed var(--interactive-accent);
+  border-radius: 2px;
+  resize: none;
+  overflow: hidden;
+  white-space: pre;
+}
+.cuaderno-texto:focus { box-shadow: none; }
+
+/* ---- Zonas en columnas: > [!columnas] con un > > [!col] por columna ---- */
+.callout[data-callout="columnas"] {
+  --callout-color: transparent;
+  background: none;
+  border: none;
+  padding: 0;
+  margin: 1em 0;
+}
+.callout[data-callout="columnas"] > .callout-title { display: none; }
+.callout[data-callout="columnas"] > .callout-content {
+  display: flex;
+  gap: 14px;
+  align-items: stretch;
+  padding: 0;
+}
+.callout[data-callout="columnas"] > .callout-content > * { flex: 1 1 0; min-width: 0; margin: 0; }
+.callout[data-callout="columnas"] > .callout-content > p:empty { display: none; }
+.callout[data-callout="col"] {
+  --callout-color: 120, 120, 140;
+  --callout-icon: none;
+  background: var(--background-secondary);
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 8px;
+  padding: 10px 14px;
+}
+.callout[data-callout="col"] > .callout-title { font-size: 1.1em; padding-bottom: 6px; border-bottom: 1px solid var(--background-modifier-border); margin-bottom: 6px; }
+.callout[data-callout="col"] > .callout-title > .callout-icon { display: none; }
+.callout[data-callout="col"] img { max-width: 100%; }
+.cuaderno-formula math-field {
+  --contains-highlight-background-color: rgba(128, 128, 160, 0.2);
+  --selection-background-color: rgba(80, 140, 255, 0.45);
+  --selection-color: var(--text-normal);
+  --caret-color: var(--interactive-accent);
+  --placeholder-color: var(--text-muted);
+}
+.cuaderno-cerrar-teclado {
+  position: fixed;
+  right: 16px;
+  z-index: 10001;
+  display: none;
+  padding: 6px 12px;
+  background: var(--background-primary);
+  color: var(--text-normal);
+  border: 1px solid var(--background-modifier-border);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+}
+
+/* ---- Lámina: editor tipo Notas de Apple / Canva ---- */
+.cuaderno-lamina-modal {
+  width: 97vw;
+  max-width: 97vw;
+  height: 94vh;
+  max-height: 94vh;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+.modal.cuaderno-lamina-modal .modal-close-button { display: none !important; }
+.cuaderno-lamina-modal .modal-content { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 0; }
+.lamina {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  user-select: none;
+}
+.lamina-barra, .lamina-props {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px;
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--background-modifier-border, #ddd);
+}
+.lamina-props {
+  /* altura fija: al seleccionar algo el dibujo no se mueve (si no cabe, se desliza de lado) */
+  height: 44px; min-height: 44px; flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; scrollbar-width: thin;
+  padding: 4px 10px; background: var(--background-secondary, #f5f5f7);
+}
+.lamina-props > * { flex-shrink: 0; }
+.lamina-barra { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: thin; }
+.lamina-barra > * { flex-shrink: 0; }
+.lamina-boton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 30px;
+  height: 30px;
+  padding: 0 7px;
+  font-size: 13px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.lamina-boton svg { width: 17px; height: 17px; }
+.lamina-boton.is-active {
+  background: var(--interactive-accent, #2171f2);
+  color: var(--text-on-accent, #fff);
+}
+.lamina-boton:disabled { opacity: 0.45; cursor: default; }
+.lamina-sep { width: 1px; height: 22px; margin: 0 5px; background: var(--background-modifier-border, #ccc); }
+.lamina-hueco { flex: 1; }
+.lamina-zoom { min-width: 52px; font-variant-numeric: tabular-nums; }
+.lamina-fondo { height: 30px; margin-left: 6px; }
+.lamina-grupo {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding-right: 8px;
+  margin-right: 4px;
+  border-right: 1px solid var(--background-modifier-border, #ddd);
+}
+.lamina-grupo:last-child { border-right: none; }
+.lamina-props-txt { font-size: 12px; color: var(--text-muted, #777); padding: 0 4px; }
+.lamina-color {
+  width: 22px;
+  height: 22px;
+  min-width: 0;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(0, 0, 0, 0.25);
+  cursor: pointer;
+}
+.lamina-color.is-active { box-shadow: 0 0 0 2px var(--background-primary, #fff), 0 0 0 4px var(--interactive-accent, #2171f2); }
+.lamina-grosor span { display: block; width: 18px; background: currentColor; border-radius: 3px; }
+.lamina-escenario {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  overflow: hidden;
+  background: var(--background-secondary-alt, #e9e9ee);
+  outline: none;
+}
+.lamina-svg { display: block; width: 100%; height: 100%; touch-action: none; }
+.lamina-pagina { fill: #fff; filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.25)); }
+.lamina-pagina.transparente { fill: #fff; opacity: 0.85; }
+.lamina-svg g.fijo { opacity: 1; }
+.lamina-guias .guia { stroke: #ff2d8a; }
+.lamina-guias .guia.centro { stroke-dasharray: 4 3; }
+.lamina-guias .espacio { stroke: #ff2d8a; }
+.lamina-guias .espacio-txt { fill: #ff2d8a; font-family: sans-serif; font-weight: 600; }
+.lamina-capasel .marco { fill: none; stroke: var(--interactive-accent, #2171f2); }
+.lamina-capasel .marco-uno { fill: none; stroke: var(--interactive-accent, #2171f2); stroke-dasharray: 3 3; opacity: 0.7; }
+.lamina-capasel .tirador { fill: #fff; stroke: var(--interactive-accent, #2171f2); }
+.lamina-marquesina { fill: rgba(33, 113, 242, 0.08); stroke: var(--interactive-accent, #2171f2); }
+.lamina-ancla { fill: none; stroke: #ff2d8a; }
+.lamina-destello { fill: none; stroke: #2a9d3c; stroke-dasharray: 5 4; }
+.lamina-ayuda, .lamina-pista {
+  position: absolute;
+  pointer-events: none;
+  font-size: 12px;
+  padding: 3px 8px;
+  border-radius: 5px;
+  background: rgba(30, 30, 30, 0.85);
+  color: #fff;
+  opacity: 0;
+  transition: opacity 0.15s;
+  white-space: nowrap;
+  z-index: 5;
+}
+.lamina-ayuda.visible, .lamina-pista.visible { opacity: 1; }
+.lamina-pista { left: 50%; bottom: 14px; transform: translateX(-50%); font-size: 13px; padding: 6px 12px; }
+.lamina-texto {
+  position: absolute;
+  z-index: 4;
+  min-width: 40px;
+  padding: 2px;
+  margin: 0;
+  line-height: 1.32;
+  border: 1.5px dashed var(--interactive-accent, #2171f2);
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.92);
+  resize: none;
+  overflow: hidden;
+  white-space: pre-wrap;
+  outline: none;
+  box-shadow: none;
+}
+.lamina-menu {
+  position: absolute;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  min-width: 210px;
+  padding: 4px;
+  background: var(--background-primary, #fff);
+  border: 1px solid var(--background-modifier-border, #ccc);
+  border-radius: 8px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+}
+.lamina-menu-item { text-align: left; justify-content: flex-start; padding: 6px 10px; height: auto; box-shadow: none; background: none; }
+.lamina-menu-item:hover { background: var(--background-modifier-hover, #eee); }
+.lamina-listo { font-weight: 600; }
+.lamina-descartar.confirmar { color: var(--text-on-accent, #fff); background: var(--background-modifier-error, #e93147); }
+.lamina-eje .eje { stroke: #8e44ad; opacity: 0.85; }
+.lamina-eje .eje-agarre { stroke: transparent; }
+.lamina-eje .eje-agarre:hover { stroke: rgba(142, 68, 173, 0.15); }
+.lamina-guias .simetrica { stroke: #8e44ad; }
+.lamina-guias .simetrica-centro { fill: #fff; stroke: #8e44ad; }
+.lamina-guias .simetrica-punto { fill: #8e44ad; }
+.lamina-igual { fill: none; stroke: #ff2d8a; }
+.lamina-color-mas { position: relative; display: inline-flex; align-items: center; justify-content: center; font-weight: 700; font-size: 15px; color: var(--text-normal, #333);
+  background: conic-gradient(#d62828, #f2a900, #2a9d3c, #1e5bd8, #8e44ad, #d62828) !important; overflow: hidden; }
+.lamina-color-mas input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; }
+
+.lamina-form {
+  position: absolute; z-index: 20; top: 110px; left: 50%; transform: translateX(-50%);
+  width: min(460px, 92%); padding: 14px 16px; display: flex; flex-direction: column; gap: 8px;
+  background: var(--background-primary, #fff); color: var(--text-normal, #222);
+  border: 1px solid var(--background-modifier-border, #ccc); border-radius: 10px; box-shadow: 0 8px 30px rgba(0, 0, 0, 0.3);
+}
+.lamina-form-titulo { font-weight: 700; font-size: 15px; }
+.lamina-form-campo { display: flex; flex-direction: column; gap: 3px; font-size: 12px; color: var(--text-muted, #666); flex: 1; }
+.lamina-form-campo input, .lamina-form-campo select { font-size: 14px; padding: 4px 6px; color: var(--text-normal, #222); }
+.lamina-form-campo input[type=text] { font-family: var(--font-monospace, monospace); }
+.lamina-form-fila { display: flex; gap: 10px; }
+.lamina-form-check { flex-direction: row-reverse; justify-content: flex-end; align-items: center; gap: 6px; }
+.lamina-form-error { color: var(--text-error, #d62828); font-size: 12px; min-height: 1em; }
+.lamina-form-pie { display: flex; justify-content: flex-end; gap: 8px; }
+
+.cuaderno-ayuda-formula { margin-top: 10px; font-size: 0.8em; color: var(--text-muted); }
+
+/* ---- Revisar símbolos ---- */
+.cuaderno-revisar ul { padding-left: 1.2em; }
+.cuaderno-revisar li { margin-bottom: 6px; }
+.cuaderno-revisar-linea { font-weight: 600; }
+.cuaderno-revisar-muestra { font-family: var(--font-monospace); font-size: 0.8em; color: var(--text-muted); margin-top: 2px; overflow-wrap: anywhere; }
+
+/* ---- Barra sencilla del grafo ---- */
+.cuaderno-grafo { position: absolute; top: 10px; left: 10px; z-index: 5; display: flex; flex-direction: column; gap: 6px; pointer-events: none; }
+.cuaderno-grafo-fila { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; pointer-events: auto; }
+.cuaderno-grafo-chip, .cuaderno-grafo-btn {
+  display: inline-flex; align-items: center; gap: 4px; height: 28px; padding: 0 10px; font-size: 13px; border-radius: 14px;
+  background: var(--background-secondary); border: 1px solid var(--background-modifier-border); box-shadow: none; cursor: pointer;
+}
+.cuaderno-grafo-btn { padding: 0 8px; border-radius: 6px; }
+.cuaderno-grafo-btn svg { width: 15px; height: 15px; }
+.cuaderno-grafo-chip::before { content: ''; width: 9px; height: 9px; border-radius: 50%; background: var(--chip, var(--text-muted)); }
+.cuaderno-grafo-chip.is-active, .cuaderno-grafo-btn.is-active { background: var(--interactive-accent); color: var(--text-on-accent); border-color: transparent; }
+.cuaderno-grafo-chip.is-active::before { background: var(--text-on-accent); }
+.cuaderno-grafo-etq { font-size: 12px; color: var(--text-muted); margin: 0 2px; }
+.cuaderno-grafo-grupo { display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; }
+
+/* ---- Barrita de las fórmulas de las notas ---- */
+.cuaderno-barra-formula {
+  position: fixed; z-index: 50; display: flex; gap: 4px; padding: 3px;
+  background: var(--background-primary); border: 1px solid var(--background-modifier-border); border-radius: 8px; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+}
+.cuaderno-barra-formula .cuaderno-boton { height: 28px; font-size: 13px; }
+.markdown-source-view .math { cursor: pointer; }
+.cuaderno-formula-marcada { outline: 2px solid var(--interactive-accent); outline-offset: 3px; border-radius: 3px; }
+
+/* Dibujar con IA */
+.lamina-form.lamina-ia { width: min(620px, 94%); top: 70px; }
+.lamina-ia-pasos { font-size: 12.5px; color: var(--text-muted, #555); line-height: 1.45; }
+.lamina-ia-fila { flex-wrap: wrap; align-items: center; }
+.lamina-ia-fila select { font-size: 13px; }
+.lamina-ia-doc { max-height: 240px; overflow: auto; margin: 0; padding: 8px 10px; font-size: 11.5px; line-height: 1.4; white-space: pre-wrap;
+  background: var(--background-secondary, #f4f4f4); border-radius: 6px; user-select: text; }
+.lamina-ia-texto { min-height: 170px; resize: vertical; font-family: var(--font-monospace, monospace); font-size: 12.5px; padding: 8px; }
+.lamina-num { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; color: var(--text-muted, #666); }
+.lamina-num input { width: 62px; height: 28px; font-size: 13px; padding: 2px 4px; }
+
+/* ---- Elegir cómo va la fórmula en la nota ---- */
+.cuaderno-modo-formula { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; flex-wrap: wrap; }
+.cuaderno-modo-etq { font-size: 12px; color: var(--text-muted); margin-right: 2px; }
+.cuaderno-modo-btn { font-size: 12.5px; padding: 3px 10px; height: auto; font-family: var(--font-monospace); }
+.cuaderno-modo-btn.is-active { background: var(--interactive-accent); color: var(--text-on-accent); }
+.cuaderno-pie-hueco { flex: 1; }
+
+/* ---- Fórmulas aparte ($$) con menos hueco ---- */
+body.cuaderno-compacto .markdown-rendered mjx-container[display="true"],
+body.cuaderno-compacto .markdown-source-view.mod-cm6 .cm-embed-block.math mjx-container[display="true"] { margin: 0.25em 0 !important; }
+body.cuaderno-compacto .markdown-source-view.mod-cm6 .cm-embed-block.math { padding-top: 0 !important; padding-bottom: 0 !important; margin: 0 !important; }
+body.cuaderno-compacto .markdown-rendered p:has(> .math-block) { margin-block: 0.3em; }
+
+/* Obsidian apaga la selección de texto en sus ventanas; el editor de fórmulas la necesita para saber dónde se hace clic */
+.cuaderno-formula, .cuaderno-formula math-field, math-field { -webkit-user-select: text; user-select: text; }

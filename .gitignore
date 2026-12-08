@@ -1,0 +1,5 @@
+node_modules
+dist/
+dist-cuaderno/
+manifest.cuaderno.json
+*.textos.json
