@@ -1,4 +1,4 @@
-# Math&Study Home
+# Math and Study Home
 
 **Study math and physics in Obsidian without fighting LaTeX.** A visual formula editor, a drawing board
 for diagrams and graphs (with smart alignment guides, a paint bucket and AI-described figures), a PDF

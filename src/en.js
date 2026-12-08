@@ -253,7 +253,7 @@ export default {
  "{ sistema": "{ system",
  "Dar un color a cada carpeta": "Give each folder its own color",
  "Colorear": "Colors",
- "Cuaderno: no se pudieron definir los comandos de fórmulas": "Math&Study Home: couldn't define the formula commands",
+ "Cuaderno: no se pudieron definir los comandos de fórmulas": "Math and Study Home: couldn't define the formula commands",
  "> > [!col] Tema {0}\n> > Escribe aquí.": "> > [!col] Topic {0}\n> > Write here.",
  "Selecciona primero el texto.": "Select the text first.",
  "Insertar fórmula…": "Insert formula…",

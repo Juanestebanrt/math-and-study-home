@@ -1256,7 +1256,7 @@ module.exports = class Cuaderno extends Plugin {
       const motor = v && v.dataEngine;
       if (!motor || typeof motor.getOptions !== 'function' || typeof motor.setOptions !== 'function') continue;
       if (!v.contentEl || v.contentEl.querySelector('.cuaderno-grafo')) continue;
-      try { this.crearBarraGrafo(v); } catch (e) { console.warn('Math&Study Home: barra del grafo no disponible', e); }
+      try { this.crearBarraGrafo(v); } catch (e) { console.warn('Math and Study Home: barra del grafo no disponible', e); }
     }
   }
 

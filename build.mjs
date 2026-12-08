@@ -18,7 +18,7 @@ await esbuild.build({
   legalComments: 'eof',
   logLevel: 'warning',
   define: { PACKAGE_VERSION: '"3.2.2"' }, // MathJax: así no busca su package.json en disco
-  banner: { js: '/* Math&Study Home — Obsidian plugin by RT. MIT License. Source: see README. Bundles MathJax (Apache-2.0) and MathLive (MIT). */' },
+  banner: { js: '/* Math and Study Home — Obsidian plugin by RT. MIT License. Source: see README. Bundles MathJax (Apache-2.0) and MathLive (MIT). */' },
 });
 
 // Letras KaTeX que usa el editor visual (MathLive), metidas en el CSS: así no hacen falta archivos aparte.

@@ -23,4 +23,4 @@ jobs:
         run: |
           VERSION=$(node -p "require('./manifest.json').version")
           gh release create "$VERSION" dist/main.js dist/manifest.json dist/styles.css \
-            --target "$GITHUB_SHA" --title "$VERSION" --notes "Math&Study Home $VERSION. See the README for features."
+            --target "$GITHUB_SHA" --title "$VERSION" --notes "Math and Study Home $VERSION. See the README for features."
