@@ -13,7 +13,7 @@ const { tr } = require('./i18n.js');
 
 const VISTA_LIBRO = 'cuaderno-libro';
 const AJUSTES = { carpeta: tr('Apuntes'), ultimaPagina: {}, empezarVacio: false, modoFormula: 'aparte', formulasCompactas: true, grafoOcultar: '' };
-const LADOS = ['izquierda', 'derecha', 'centro'];
+const LADOS = ['izquierda', 'derecha', 'centro', 'fila'];
 
 function boton(padre, icono, titulo, alPulsar, texto) {
   const b = padre.createEl('button', { cls: 'cuaderno-boton', attr: { 'aria-label': titulo, title: titulo } });
@@ -618,6 +618,21 @@ function formulasDe(t) {
   return out.sort((x, y) => x.desde - y.desde);
 }
 
+// 'frase' $…$ · 'grande' $\displaystyle …$ · 'aparte' $$…$$
+function modoDeFormula(f) {
+  if (f.bloque) return 'aparte';
+  return /^\s*\\displaystyle\b/.test(f.tex) ? 'grande' : 'frase';
+}
+
+// La misma fórmula escrita en otro modo. Dentro de una frase no caben saltos de línea del
+// texto (ni los "> " de una cita), así que se juntan en una sola línea.
+function envolverFormula(tex, modo) {
+  let t = tex.replace(/^\s*\\displaystyle\b\s*/, '').trim();
+  if (modo === 'aparte') return `$$${t}$$`;
+  t = t.replace(/\s*\n[\s>]*/g, ' ');
+  return modo === 'grande' ? `$\\displaystyle ${t}$` : `$${t}$`;
+}
+
 function aplicarArreglos(t, arreglos) {
   let s = t;
   for (const r of [...arreglos].sort((x, y) => y.desde - x.desde)) s = s.slice(0, r.desde) + r.texto + s.slice(r.hasta);
@@ -763,8 +778,14 @@ class FormulaModal extends Modal {
       else this.modo = 'frase';
     }
     if (this.opciones.alDevolver) inicial = this.opciones.inicial || '';
+    // Editando una fórmula que ya está en la nota: se parte del modo que tiene.
+    const conModo = !this.opciones.alDevolver || !!this.opciones.modo;
+    if (this.opciones.modo) {
+      this.modo = this.opciones.modo;
+      inicial = inicial.replace(/^\s*\\displaystyle\b\s*/, '');
+    }
 
-    if (!this.opciones.alDevolver) {
+    if (conModo) {
       const fila = c.createDiv('cuaderno-modo-formula');
       fila.createSpan({ cls: 'cuaderno-modo-etq', text: tr('En la nota:') });
       const botones = [];
@@ -778,6 +799,7 @@ class FormulaModal extends Modal {
         b.addEventListener('click', () => {
           this.modo = modo;
           botones.forEach(([x, m2]) => x.toggleClass('is-active', m2 === modo));
+          if (this.opciones.modo) return; // cambiar una fórmula concreta no cambia el modo por defecto
           this.plugin.settings.modoFormula = modo;
           this.plugin.saveData(this.plugin.settings);
         });
@@ -876,7 +898,7 @@ class FormulaModal extends Modal {
   onClose() {
     if (window.mathVirtualKeyboard) window.mathVirtualKeyboard.hide();
     this.contentEl.empty();
-    if (this.opciones.alDevolver) this.opciones.alDevolver(this.devuelto === undefined ? null : this.devuelto);
+    if (this.opciones.alDevolver) this.opciones.alDevolver(this.devuelto === undefined ? null : this.devuelto, this.modo);
   }
 }
 
@@ -1488,13 +1510,16 @@ module.exports = class Cuaderno extends Plugin {
       this.cerrarBarraFormula();
       new FormulaModal(this, null, {
         inicial: f.tex.trim(),
-        alDevolver: (nuevo) => {
-          if (nuevo === null || nuevo === undefined || nuevo === f.tex.trim()) return;
+        modo: modoDeFormula(f),
+        alDevolver: (nuevo, modo) => {
+          if (nuevo === null || nuevo === undefined) return;
+          const antes = f.tex.trim().replace(/^\\displaystyle\b\s*/, '');
+          if (nuevo === antes && modo === modoDeFormula(f)) return;
           // la nota puede haber cambiado: se busca de nuevo el texto original
           const t = ed.getValue();
           let desde = t.slice(f.desde, f.hasta) === original ? f.desde : t.indexOf(original);
           if (desde < 0) { new Notice(tr('La fórmula cambió mientras la editabas; no se ha tocado.')); return; }
-          const envoltura = !f.bloque ? `$${nuevo}$` : original.includes('\n') ? `$$\n${nuevo}\n$$` : `$$${nuevo}$$`;
+          const envoltura = modo === 'aparte' && f.bloque && original.includes('\n') ? `$$\n${nuevo}\n$$` : envolverFormula(nuevo, modo);
           ed.replaceRange(envoltura, ed.offsetToPos(desde), ed.offsetToPos(desde + original.length));
         },
       }).open();
@@ -1505,6 +1530,24 @@ module.exports = class Cuaderno extends Plugin {
       ed.setCursor(p);
       ed.focus();
     }, tr('Código'));
+    // Cambiar cómo se ve en la nota sin reescribirla: $…$ · $\displaystyle …$ · $$…$$
+    const actual = modoDeFormula(f);
+    barra.createSpan('cuaderno-barra-sep');
+    for (const [modo, texto, titulo] of [
+      ['frase', '$x$', tr('Pequeña, dentro de la frase ($…$)')],
+      ['grande', tr('Grande'), tr('Grande pero dentro de la frase ($\\displaystyle …$)')],
+      ['aparte', '$$', tr('Aparte, en su propio bloque ($$…$$)')],
+    ]) {
+      const b = boton(barra, null, titulo, () => {
+        this.cerrarBarraFormula();
+        if (modo === actual) return;
+        const t = ed.getValue();
+        const desde = t.slice(f.desde, f.hasta) === original ? f.desde : t.indexOf(original);
+        if (desde < 0) { new Notice(tr('La fórmula cambió; vuelve a hacer clic en ella.')); return; }
+        ed.replaceRange(envolverFormula(f.tex, modo), ed.offsetToPos(desde), ed.offsetToPos(desde + original.length));
+      }, texto);
+      if (modo === actual) b.addClass('is-active');
+    }
     const r = m.getBoundingClientRect();
     const b = barra.getBoundingClientRect();
     const arriba = r.top - b.height - 6 > 40;
@@ -1569,6 +1612,88 @@ module.exports = class Cuaderno extends Plugin {
     ed.replaceRange(escribirEmb(e), ed.offsetToPos(loc.desde), ed.offsetToPos(loc.hasta));
   }
 
+  /* --- Imágenes lado a lado ---
+     Dos incrustaciones en el mismo renglón de texto se ven una junto a otra (en lectura y en
+     edición). «fila» solo les da separación y las alinea por arriba; el ancho se reparte para
+     que quepan en el ancho de la nota. */
+
+  // El renglón de la nota donde está la imagen y todas las incrustaciones que hay en él.
+  filaDe(vista, img) {
+    const loc = this.localizar(vista, img);
+    if (!loc) return null;
+    const ed = vista.editor;
+    const n = ed.offsetToPos(loc.desde).line;
+    const texto = ed.getLine(n);
+    const embs = [...texto.matchAll(new RegExp(RE_EMB.source, 'g'))].map((m) => ({ i: m.index, f: m.index + m[0].length, texto: m[0] }));
+    const yo = embs.findIndex((e) => ed.posToOffset({ line: n, ch: e.i }) === loc.desde);
+    return { n, texto, embs, yo };
+  }
+
+  anchoNota(vista) {
+    const c = vista.containerEl.querySelector(vista.getMode() === 'source' ? '.cm-content' : '.markdown-preview-sizer');
+    return Math.max(300, Math.floor((c && c.getBoundingClientRect().width) || 700) - 8);
+  }
+
+  // Reescribe el renglón con las incrustaciones en fila y el ancho repartido.
+  escribirFila(vista, n, prefijo, embs, extra = '') {
+    const hueco = 12, total = this.anchoNota(vista);
+    const cada = Math.floor((total - hueco * (embs.length - 1)) / embs.length);
+    const partes = embs.map((t) => {
+      const e = leerEmb(t);
+      if (embs.length > 1) {
+        e.lado = 'fila';
+        const actual = e.ancho ? parseInt(e.ancho, 10) : Infinity;
+        if (actual > cada) e.ancho = String(cada);
+      } else if (e.lado === 'fila') e.lado = null;
+      return escribirEmb(e);
+    });
+    const ed = vista.editor;
+    ed.replaceRange(prefijo + partes.join(' ') + extra, { line: n, ch: 0 }, { line: n, ch: ed.getLine(n).length });
+  }
+
+  juntarImagen(vista, img) {
+    const fila = this.filaDe(vista, img);
+    if (!fila) { new Notice(tr('No encuentro esa imagen en el texto de la nota.')); return; }
+    const ed = vista.editor;
+    const prefijo = prefijoCita(fila.texto);
+    let embs = fila.embs.map((e) => e.texto);
+    let ultima = fila.n;
+    if (fila.yo < fila.embs.length - 1) {
+      // ya hay otra a su derecha en el mismo renglón: basta con repartir el ancho
+    } else {
+      // la siguiente imagen tiene que venir justo después, solo con líneas vacías en medio
+      let m = fila.n + 1;
+      while (m < ed.lineCount() && !ed.getLine(m).replace(/^[\s>]*/, '')) m++;
+      const sig = m < ed.lineCount() ? ed.getLine(m) : '';
+      const solo = sig.replace(/^[\s>]*/, '');
+      const otras = [...solo.matchAll(new RegExp(RE_EMB.source, 'g'))].map((x) => x[0]);
+      if (!otras.length || solo.replace(new RegExp(RE_EMB.source, 'g'), '').trim()) {
+        new Notice(tr('Pon otra imagen justo debajo de esta y vuelve a probar.'));
+        return;
+      }
+      embs = embs.concat(otras);
+      ultima = m;
+    }
+    const resto = fila.texto.slice(fila.embs[fila.embs.length - 1].f);
+    if (ultima !== fila.n) ed.replaceRange('', { line: fila.n, ch: ed.getLine(fila.n).length }, { line: ultima, ch: ed.getLine(ultima).length });
+    this.escribirFila(vista, fila.n, prefijo, embs, resto.trim() ? resto : '');
+    this.deseleccionar();
+  }
+
+  separarImagen(vista, img) {
+    const fila = this.filaDe(vista, img);
+    if (!fila || fila.embs.length < 2) return;
+    const prefijo = prefijoCita(fila.texto);
+    const yo = fila.embs[fila.yo].texto;
+    const otras = fila.embs.filter((_, k) => k !== fila.yo).map((e) => e.texto);
+    const e = leerEmb(yo);
+    if (e.lado === 'fila') e.lado = null;
+    this.escribirFila(vista, fila.n, prefijo, otras);
+    const ed = vista.editor;
+    ed.replaceRange('\n' + prefijo + '\n' + prefijo + escribirEmb(e), { line: fila.n, ch: ed.getLine(fila.n).length });
+    this.deseleccionar();
+  }
+
   menuImagen(ev) {
     const enMarco = this.sel && ev.target.closest && ev.target.closest('.cuaderno-marco');
     const img = enMarco ? this.sel.img : this.imagenDeNota(ev.target);
@@ -1583,6 +1708,11 @@ module.exports = class Cuaderno extends Plugin {
     op(tr('Texto alrededor, imagen a la derecha'), 'align-right', { lado: 'derecha' });
     op(tr('Centrada, sin texto al lado'), 'align-center', { lado: 'centro' });
     op(tr('En línea (normal)'), 'text', { lado: null });
+    menu.addSeparator();
+    menu.addItem((i) => i.setTitle(tr('Poner al lado de la imagen siguiente')).setIcon('columns-2').onClick(() => this.juntarImagen(vista, img)));
+    if (this.filaDe(vista, img)?.embs.length > 1) {
+      menu.addItem((i) => i.setTitle(tr('Sacar de la fila de imágenes')).setIcon('rows-2').onClick(() => this.separarImagen(vista, img)));
+    }
     menu.addSeparator();
     op(tr('Pequeña'), 'minimize-2', { ancho: '200' });
     op(tr('Mediana'), 'square', { ancho: '350' });

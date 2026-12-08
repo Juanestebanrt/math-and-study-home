@@ -1,6 +1,13 @@
 // Traducción inglesa de la interfaz (clave = texto original en español).
 // Generado a partir de los textos marcados con tr(); los que faltan se ven en español.
 export default {
+  "Pequeña, dentro de la frase ($…$)": "Small, inside the sentence ($…$)",
+  "Grande pero dentro de la frase ($\\displaystyle …$)": "Large but inside the sentence ($\\displaystyle …$)",
+  "Aparte, en su propio bloque ($$…$$)": "On its own, as a block ($$…$$)",
+  "La fórmula cambió; vuelve a hacer clic en ella.": "The formula changed; click it again.",
+  "Poner al lado de la imagen siguiente": "Place next to the following image",
+  "Sacar de la fila de imágenes": "Take out of the image row",
+  "Pon otra imagen justo debajo de esta y vuelve a probar.": "Put another image right below this one and try again.",
  "Apuntes": "Study notes",
  "Libro": "Book",
  "Abrir otro libro": "Open another book",

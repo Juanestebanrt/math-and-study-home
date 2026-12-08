@@ -141,6 +141,13 @@
   text-align: center;
 }
 .internal-embed.image-embed:is([alt~="centro"], :has(> img[alt~="centro"])) img { margin: 0 auto; }
+/* ---- Imágenes en fila (varias en el mismo renglón) ---- */
+.internal-embed.image-embed:is([alt~="fila"], :has(> img[alt~="fila"])) {
+  display: inline-block;
+  vertical-align: top;
+  margin: 4px 12px 4px 0;
+}
+.internal-embed.image-embed:is([alt~="fila"], :has(> img[alt~="fila"])):last-of-type { margin-right: 0; }
 .markdown-rendered :is(h1, h2, h3, h4, h5, h6, hr),
 .markdown-source-view :is(.HyperMD-header, .hr) { clear: both; }
 .markdown-source-view .internal-embed.image-embed img { user-select: none; }
@@ -489,6 +496,8 @@
   background: var(--background-primary); border: 1px solid var(--background-modifier-border); border-radius: 8px; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
 }
 .cuaderno-barra-formula .cuaderno-boton { height: 28px; font-size: 13px; }
+.cuaderno-barra-formula .cuaderno-barra-sep { width: 1px; align-self: stretch; margin: 2px 4px; background: var(--background-modifier-border); }
+.cuaderno-barra-formula .cuaderno-boton.is-active { background: var(--interactive-accent); color: var(--text-on-accent); }
 .markdown-source-view .math { cursor: pointer; }
 .cuaderno-formula-marcada { outline: 2px solid var(--interactive-accent); outline-offset: 3px; border-radius: 3px; }
 
