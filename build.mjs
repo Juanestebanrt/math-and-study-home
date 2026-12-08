@@ -36,9 +36,11 @@ const fuentes = caras.map(([fam, var_]) => {
 }).join('\n');
 fs.writeFileSync('dist/styles.css', fs.readFileSync('src/styles.css', 'utf8') + '\n/* ---- Letras matemáticas KaTeX (MIT) para el editor visual ---- */\n' + fuentes + '\n');
 fs.copyFileSync('manifest.json', 'dist/manifest.json');
-// Copia para la bóveda de Juanes (mismo código, id «cuaderno» para conservar sus ajustes y atajos)
-fs.mkdirSync('dist-cuaderno', { recursive: true });
-for (const f of ['main.js', 'styles.css']) fs.copyFileSync('dist/' + f, 'dist-cuaderno/' + f);
-fs.copyFileSync('manifest.cuaderno.json', 'dist-cuaderno/manifest.json');
+// Copia personal opcional (id «cuaderno»), solo si existe manifest.cuaderno.json
+if (fs.existsSync('manifest.cuaderno.json')) {
+  fs.mkdirSync('dist-cuaderno', { recursive: true });
+  for (const f of ['main.js', 'styles.css']) fs.copyFileSync('dist/' + f, 'dist-cuaderno/' + f);
+  fs.copyFileSync('manifest.cuaderno.json', 'dist-cuaderno/manifest.json');
+}
 const tam = (f) => (fs.statSync(f).size / 1024).toFixed(0) + ' KB';
 console.log('main.js', tam('dist/main.js'), '· styles.css', tam('dist/styles.css'));
